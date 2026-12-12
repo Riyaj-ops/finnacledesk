@@ -35,11 +35,11 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
+1. Module 1- In Module 1, I implemented a Gemini client in gemini_client.py. It communicates with Google's Gemini API, handles retries using Tenacity, extracts the generated response and token usage, and measures execution time. I also use LangSmith's @traceable decorator to track AI execution. Each component has a separate responsibility, making the integration easier to maintain, debug and monitor.
 2.
 3.
-4.
-5.
+4. Module 1- I implemented automatic retries using Tenacity with a maximum of 3 attempts. I used exponential backoff and a maximum wait of 4 seconds. If all attempts fail, I catch the exception, log the final failure and raise a custom GeminiAPIError with a user-independent error message.
+5. Module 1- The application sends message_text as the input and system_instruction as the system instruction to Gemini. The API key is retrieved from the GEMINI_API_KEY environment variable rather than hardcoded. We use made-up data for development and testing, and the API credentials are never printed or logged.
 6.
-7.
-8.
+7. Module 1- I extract three token metrics from Gemini's usage metadata: input tokens (prompt_token_count), output tokens (candidates_token_count) and total tokens (total_token_count). I also measure execution duration using time.time(), starting before the retry operation, so the duration includes retries and waiting periods. LangSmith's tracing helps monitor execution and analyse token usage and associated costs.
+8. Module 1- I built it module by module implementing it, testing and then committing. Used the Module-1 tag. Did not reject any recommendation. 

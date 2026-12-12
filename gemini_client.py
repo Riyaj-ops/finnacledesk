@@ -13,6 +13,7 @@ from google import genai
 from google.genai import types
 from langsmith import traceable
 from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity.before_sleep import before_sleep_log
 
 load_dotenv()  # the keys come from .env; never print them
 
@@ -49,4 +50,67 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    # Step 1: Set up duration tracking
+    start_time = time.time()
+    
+    # Step 2 & 3 & 4: Define inner retry-decorated function with the API call
+    @retry(
+        stop=stop_after_attempt(3),
+        wait=wait_exponential(multiplier=1, min=1, max=4),
+        before_sleep=before_sleep_log(logger, logging.WARNING),
+        reraise=True
+    )
+    def _make_call():
+        """Make the actual Gemini API call with retry logic."""
+        # Create Gemini client
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        
+        # Build the config with system instruction
+        config = types.GenerateContentConfig(system_instruction=system_instruction)
+        
+        # Call the API
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=message_text,
+            config=config
+        )
+        
+        return response
+    
+    try:
+        # Step 5: Call the retry function and extract reply text
+        response = _make_call()
+        
+        # Extract reply text, default to empty string if missing or None
+        reply = getattr(response, "text", "")
+        if reply is None:
+            reply = ""
+        
+        # Step 6: Extract and validate token counts
+        usage = response.usage_metadata
+        if usage is None:
+            raise ValueError("Response missing usage_metadata - API error")
+        
+        input_tokens = usage.prompt_token_count
+        output_tokens = usage.candidates_token_count
+        total_tokens = usage.total_token_count
+        
+        usage_metadata = {
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+            "total_tokens": total_tokens
+        }
+        
+        # Step 7: Calculate duration and return success result
+        duration = time.time() - start_time
+        
+        return {
+            "reply": reply,
+            "usage_metadata": usage_metadata,
+            "duration": duration
+        }
+        
+    except Exception as e:
+        # Step 8: Handle retry exhaustion
+        logger.error(f"Gemini API call failed after retries: {e}")
+        raise GeminiAPIError("Gemini API unavailable after 3 attempts")

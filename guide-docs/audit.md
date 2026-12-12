@@ -155,3 +155,10 @@ The key innovation is citation control: `found_rule_ids()` ensures that only rul
 ### Files Not Changed
 As required, no changes to: handler.py, main.py, gemini_client.py, ui/, tests/test_module2.py, or the given helper functions.
 
+
+
+## Commit, 2026-12-12T16:52:26Z
+**Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE \"AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_\". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message \"Module 2: answers from the handbook\"."
+**Done:** Verified guide-docs files, staged all changes, ran key check (exit code 1 = no keys found), committed with message "Module 2: answers from the handbook"
+**Decision:** Module 2 complete. Working directory clean. Commit hash: 68caaab
+

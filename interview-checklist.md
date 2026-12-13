@@ -43,6 +43,7 @@ Module 3b- Implemented the agent workflow in agent.py using LangGraph. It has se
 
 3. Module 3a- The claims tool does not accept an employee ID as input. Instead, it gets the employee ID from request metadata, making sure employees can only access their own claims.
 Module 3b- I implemented a guard in guard.py that checks employee IDs using regex before calling the AI. If a user mentions another employee's ID, the request is refused. We also added a maximum limit of 4 AI calls to prevent infinite loops.
+Module 4- The agent is not allowed to automatically approve by bypassing any of the rules and it is done by implementing the rules IN-001, FIN-003, FIN-008.
 
 4. Module 1- I implemented automatic retries using Tenacity with a maximum of 3 attempts. I used exponential backoff and a maximum wait of 4 seconds. If all attempts fail, I catch the exception, log the final failure and raise a custom GeminiAPIError with a user-independent error message.
 
@@ -51,12 +52,15 @@ Module 3a- The tool uses the employee ID from request metadata rather than trust
 
 6. Module 2- I used vector similarity search with ChromaDB to find policy rules based on the meaning of a question rather than exact keyword matching. 
 Module 3b- I used a graph-based workflow with LangGraph, consisting of model and tool nodes with edges. I also used regex pattern matching in guard.py to detect employee IDs.
+Module 4- I used a set of vendor and expense-date pairs to detect duplicate claims efficiently. This avoids repeatedly comparing every claim against all previous claims.
 
 7. Module 1- I extract three token metrics from Gemini's usage metadata: input tokens (prompt_token_count), output tokens (candidates_token_count) and total tokens (total_token_count). I also measure execution duration using time.time(), starting before the retry operation, so the duration includes retries and waiting periods. LangSmith's tracing helps monitor execution and analyse token usage and associated costs.
 Module 3a- Module 3a itself mainly retrieves and filters CSV data, so it doesn't require an additional AI call. Its execution cost is minimal compared to calling the Gemini API.
 Module 3b- It can involve multiple Gemini calls when the agent needs to execute tools before generating a final answer. I track input, output and total tokens, along with execution time.
+Module 4- Logic runs loaclly using rules without making any external calls. 
 
 8. Module 1- I built it module by module implementing it, testing and then committing. Used the Module-1 tag. Did not reject any recommendation. 
 Module 2- I implemented split_into_rules() in build_index.py to extract individual handbook rules and search() and found_rule_ids() in handbook_search.py to retrieve relevant rules and validate citations.I followed an implement, test ,fix ,verify workflow before committing my changes.
 Module 3a- In Module 3a, I implemented the expense claims retrieval tool in server.py. I followed an implement, test and verify approach using the provided locked tests and tools_check.py.
 Module 3b- Implemented the employee ID guard in guard.py and the agent workflow in agent.py. Also tested the implementation using the 8 provided tests and verified that unauthorized requests were refused before reaching the AI.
+Module 4- In Module 4, I implemented claims approval and checking. I tested the logic against provided test cases covering meal limits, submission deadlines, duplicate claims and decision priority.

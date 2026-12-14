@@ -38,8 +38,10 @@ For each question, write two or three sentences in your own words, with one real
 1. Module 1- In Module 1, I implemented a Gemini client in gemini_client.py. It communicates with Google's Gemini API, handles retries using Tenacity, extracts the generated response and token usage, and measures execution time. I also use LangSmith's @traceable decorator to track AI execution. Each component has a separate responsibility, making the integration easier to maintain, debug and monitor.
 Module 3a- I implemented the get_my_expense_claims() tool in server.py. It allows the system to retrieve an employee's expense claims securely using their request metadata.
 Module 3b- Implemented the agent workflow in agent.py using LangGraph. It has separate model and tool steps connected through conditional routing, making the workflow structured and controlled.
+Module 6- Added two evaluation cases in scenarios.yaml to test normal receipt approval and hidden instructions in receipts.
 
 2. Module 2- In Module 2, the system checks the rule IDs mentioned in the AI's response against the IDs actually returned by the search, removing invalid or hallucinated citations. For example, I tested FIN-099, which does not exist, and verified that it was not included in the citations. I also tested the meal-limit question and verified that FIN-001 appeared in the citations.
+Module 6- I used evals to check whether the AI gives the expected decisions. I tested normal receipts and receipts containing hidden instructions to make sure the system handles both correctly.
 
 3. Module 3a- The claims tool does not accept an employee ID as input. Instead, it gets the employee ID from request metadata, making sure employees can only access their own claims.
 Module 3b- I implemented a guard in guard.py that checks employee IDs using regex before calling the AI. If a user mentions another employee's ID, the request is refused. We also added a maximum limit of 4 AI calls to prevent infinite loops.
@@ -60,6 +62,7 @@ Module 5- Made use of HMAC-SHA256 algorithm for signed approval links.
 Module 3a- Module 3a itself mainly retrieves and filters CSV data, so it doesn't require an additional AI call. Its execution cost is minimal compared to calling the Gemini API.
 Module 3b- It can involve multiple Gemini calls when the agent needs to execute tools before generating a final answer. I track input, output and total tokens, along with execution time.
 Module 4- Logic runs loaclly using rules without making any external calls. 
+Module 6- Used the evaluation report to track hallucination rate, cost and latency. Replay mode lets us run tests without making live Gemini API calls.
 
 8. Module 1- I built it module by module implementing it, testing and then committing. Used the Module-1 tag. Did not reject any recommendation. 
 Module 2- I implemented split_into_rules() in build_index.py to extract individual handbook rules and search() and found_rule_ids() in handbook_search.py to retrieve relevant rules and validate citations.I followed an implement, test ,fix ,verify workflow before committing my changes.
@@ -67,3 +70,4 @@ Module 3a- In Module 3a, I implemented the expense claims retrieval tool in serv
 Module 3b- Implemented the employee ID guard in guard.py and the agent workflow in agent.py. Also tested the implementation using the 8 provided tests and verified that unauthorized requests were refused before reaching the AI.
 Module 4- In Module 4, I implemented claims approval and checking. I tested the logic against provided test cases covering meal limits, submission deadlines, duplicate claims and decision priority.
 Module 5- In Module 5, I implemented the four functions in links.py for signing, creating and validating approval tokens, and recording manager decisions. I tested token validation, expired links, and the first click wins behaviour using the provided tests.
+Module 6- I added two test scenarios without changing application code or existing tests. I followed an implement, test and verify approach by running Module 6 tests, the full eval and all previous tests.
